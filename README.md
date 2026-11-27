@@ -6,7 +6,7 @@
 
 Ditdah turns the glowing Apple logo on the back of a MacBook Pro with PROLED XDR display into a Morse code beacon.
 
-<p align="center"><img src="docs/demo.gif" width="480" alt="Ditdah sending COFFEE in Morse code"></p>
+<p align="center"><img src="docs/demo.gif" width="720" alt="Ditdah sending COFFEE in Morse code: the app on the left, the MacBook Pro lid logo blinking in sync on the right"></p>
 
 Tap a key and its word blinks out on the lid. Type your own message, turn the knob to set the speed, or hold the space bar to key by hand.
 
