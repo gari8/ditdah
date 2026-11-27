@@ -1,0 +1,5 @@
+# GitHub-hosted Xcode runner labels that actionlint 1.7.12 doesn't know yet.
+self-hosted-runner:
+  labels:
+    - xcode-27
+    - xcode-27-xlarge
