@@ -1,6 +1,10 @@
 # Ditdah
 
-Turn the glowing Apple logo on the back of a MacBook Pro with PROLED XDR display into a Morse code beacon.
+<h2 align="center">☕ Light up your Apple at the café.<br>Catch the eye of that someone across the room. 💘</h2>
+
+<p align="center"><i>Your lid is the brightest thing in the coffee shop. Make it say something.</i></p>
+
+Ditdah turns the glowing Apple logo on the back of a MacBook Pro with PROLED XDR display into a Morse code beacon.
 
 <p align="center"><img src="docs/demo.gif" width="480" alt="Ditdah sending COFFEE in Morse code"></p>
 
