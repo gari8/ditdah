@@ -15,3 +15,7 @@ swiftc -O spike/logoblink.swift -o spike/logoblink
 ```
 
 It has been tested on a MacBook Pro (M5 Pro, `Mac17,13`) running macOS 27.2. It uses undocumented macOS interfaces, so a macOS update may break it. It needs no admin rights, but it can't run inside the App Sandbox.
+
+## License
+
+[MIT](LICENSE)
