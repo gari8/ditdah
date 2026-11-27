@@ -46,11 +46,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.model.shutdown() }
         }
-        // `--send TEXT` starts sending right away (handy for demos and testing).
+        // `--send TEXT [--delay SECONDS]` sends on launch (demos and testing). Text matching a key presses that key.
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--send"), i + 1 < args.count {
-            model.message = args[i + 1]
-            model.sendMessage()
+            let text = args[i + 1]
+            let delay = args.firstIndex(of: "--delay").flatMap { $0 + 1 < args.count ? Double(args[$0 + 1]) : nil } ?? 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let model = self?.model else { return }
+                if let key = model.keys.first(where: { $0.word == Morse.normalize(text) }) {
+                    model.press(key)
+                } else {
+                    model.message = text
+                    model.sendMessage()
+                }
+            }
         }
         // `--stash` starts tucked away at the screen edge.
         if args.contains("--stash") {
