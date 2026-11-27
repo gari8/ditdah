@@ -2,19 +2,52 @@
 
 Turn the illuminated Apple logo on the back of a MacBook Pro with PROLED XDR display into a Morse code beacon.
 
-> Status: early prototype. The `spike/` folder holds the feasibility experiments.
+Ditdah looks like a little aluminum desk gadget: tap a pictogram key and its word goes out in Morse on the lid logo, type your own message, turn the knob to set the speed, or hold the space bar and key it by hand.
 
-## Spike
+> Status: early prototype.
 
-`spike/logoblink.swift` blinks the lid logo in Morse code. It takes the logo over from CoreBrightness (`LEBacklightMode = 0`), drives the `bklb-backlight` PWM device directly through IOKit, and hands control back to macOS when it finishes or on Ctrl-C.
+## Features
+
+- Pictogram keys (COFFEE, BRB, BUSY, SOS, …) that send the word printed on them. Add your own, up to 12. Press a sending key again to stop.
+- Free text messages, a loop switch, and a 5–25 WPM speed knob.
+- Straight-key mode: hold the on-screen key or the space bar.
+- Optional 700 Hz sidetone (the Tone switch), in step with the logo.
+- Tuck the device away to the edge of the built-in display; a small tab stays there with the lid LED. Click it to pull the device back out.
+- LCD with the character being sent, the dots and dashes, and a live waveform.
+- Simulator mode on Macs without a controllable logo: everything works on screen.
+
+## Build and run
+
+Requires macOS 14 or later and Swift 6.
 
 ```sh
-swiftc -O spike/logoblink.swift -o spike/logoblink
-./spike/logoblink SOS 8 60   # text, WPM, brightness %
-./spike/logoblink restore    # give the logo back to macOS
+swift run Ditdah            # run from the package
+scripts/bundle.sh           # build build/Ditdah.app (ad-hoc signed)
+open build/Ditdah.app
+swift test                  # Morse timing and transmitter tests
 ```
 
-It has been tested on a MacBook Pro (M5 Pro, `Mac17,13`) running macOS 27.2. It uses undocumented macOS interfaces, so a macOS update may break it. It needs no admin rights, but it can't run inside the App Sandbox.
+Flags: `--simulate` never touches the hardware, `--send "TEXT"` starts sending on launch, `--stash` starts tucked away, and `--snapshot out.png` renders the UI to an image and exits.
+
+## How it works
+
+There's no public API for the logo. Ditdah uses undocumented macOS interfaces, verified on a MacBook Pro (M5 Pro, `Mac17,13`) running macOS 27.2:
+
+1. CoreBrightness `BrightnessSystemClient`: setting `LEBacklightMode` to `0` makes macOS stop driving the logo.
+2. IOKit `AppleARMPWMDevice` named `bklb-backlight`: Ditdah writes `set-enabled`, `set-hz`, and `set-duty-cycle` to switch the LED.
+3. When it's idle for 1.5 seconds, or on quit, sleep, or SIGTERM, Ditdah puts `LEBacklightMode` back to the value it had before. If Ditdah is killed while holding the logo, it repairs it on the next launch.
+
+Signal timing runs on its own queue, with each edge scheduled against an absolute deadline.
+
+If the logo ever stays dark, run `sudo defaults delete com.apple.CoreBrightness LEBacklightMode` (Apple's documented reset) or launch Ditdah once.
+
+A macOS update may break all of this. Ditdah needs no admin rights, but it can't run in the App Sandbox, so it isn't on the Mac App Store.
+
+The `spike/` folder holds the original feasibility experiments.
+
+## Credits
+
+The logo control approach follows [LogoLight / LogoCore](https://github.com/jaxmef/LogoLight) (MIT) by jaxmef.
 
 ## License
 
