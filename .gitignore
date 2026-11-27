@@ -1,0 +1,11 @@
+.DS_Store
+# compiled spike binaries (swiftc -o <name>)
+spike/*
+!spike/*.swift
+# Xcode / SwiftPM
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
