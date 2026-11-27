@@ -119,16 +119,25 @@ struct KnobView: View {
         Canvas { context, size in
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             for step in 0...20 {
-                let a = (-135 + Double(step) / 20 * 270) * .pi / 180
                 let major = step % 5 == 0
-                let r1: CGFloat = major ? 53 : 56, r2: CGFloat = 61
-                var p = Path()
-                p.move(to: CGPoint(x: center.x + r1 * sin(a), y: center.y - r1 * cos(a)))
-                p.addLine(to: CGPoint(x: center.x + r2 * sin(a), y: center.y - r2 * cos(a)))
-                context.stroke(p, with: .color(major ? Palette.ink2 : Color(hex: 0x9A9A95)),
-                               style: StrokeStyle(lineWidth: major ? 1.4 : 0.8, lineCap: .round))
+                let path = Self.tickPath(step: step, center: center, inner: major ? 53 : 56, outer: 61)
+                let color: Color = major ? Palette.ink2 : Color(hex: 0x9A9A95)
+                let style = StrokeStyle(lineWidth: major ? 1.4 : 0.8, lineCap: .round)
+                context.stroke(path, with: .color(color), style: style)
             }
         }
+    }
+
+    /// Split out (with explicit CGFloat math) so older Swift compilers type-check it quickly.
+    private static func tickPath(step: Int, center: CGPoint, inner: CGFloat, outer: CGFloat) -> Path {
+        let degrees: CGFloat = -135 + CGFloat(step) / 20 * 270
+        let radians: CGFloat = degrees * .pi / 180
+        let dx: CGFloat = sin(radians)
+        let dy: CGFloat = cos(radians)
+        var path = Path()
+        path.move(to: CGPoint(x: center.x + inner * dx, y: center.y - inner * dy))
+        path.addLine(to: CGPoint(x: center.x + outer * dx, y: center.y - outer * dy))
+        return path
     }
 }
 
