@@ -12,11 +12,15 @@
 #   scripts/release.sh                 # sign + notarize + staple
 #   SKIP_NOTARIZE=1 scripts/release.sh # sign only (or ad-hoc if no Developer ID), for testing
 #
-# Env: SIGN_IDENTITY (default: first "Developer ID Application" identity), NOTARY_PROFILE (default: ditdah-notary)
+# Env:
+#   VERSION         (default: the one in scripts/bundle.sh)
+#   SIGN_IDENTITY   (default: first "Developer ID Application" identity in the keychain search list)
+#   NOTARY_PROFILE  (default: ditdah-notary), or for CI without a saved profile:
+#   APPLE_ID, APPLE_APP_PASSWORD, APPLE_TEAM_ID
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="$(sed -n 's/^VERSION="\(.*\)"/\1/p' scripts/bundle.sh)"
+export VERSION="${VERSION:-$(sed -n 's/^VERSION="\${VERSION:-\([^}]*\)}".*/\1/p' scripts/bundle.sh)}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-ditdah-notary}"
 APP="build/Ditdah.app"
 DMG="build/Ditdah-${VERSION}.dmg"
@@ -47,8 +51,14 @@ rm -rf "$STAGE"
 [[ -n "$SIGN_IDENTITY" ]] && codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
 
 if [[ -z "${SKIP_NOTARIZE:-}" ]]; then
-  echo "Submitting to Apple notary service (profile: $NOTARY_PROFILE)…"
-  xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
+  if [[ -n "${APPLE_ID:-}" ]]; then
+    echo "Submitting to Apple notary service (Apple ID)…"
+    NOTARY_AUTH=(--apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID")
+  else
+    echo "Submitting to Apple notary service (profile: $NOTARY_PROFILE)…"
+    NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
+  fi
+  xcrun notarytool submit "$DMG" "${NOTARY_AUTH[@]}" --wait
   xcrun stapler staple "$DMG"
   spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
 fi

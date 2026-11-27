@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
-VERSION="0.1.0"
+VERSION="${VERSION:-0.1.1}" # override with VERSION=x.y.z (CI sets it from the tag)
 swift build -c "$CONFIG" --product Ditdah
 BIN="$(swift build -c "$CONFIG" --show-bin-path)/Ditdah"
 
