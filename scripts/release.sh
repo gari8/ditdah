@@ -32,7 +32,7 @@ fi
 scripts/bundle.sh release >/dev/null
 
 if [[ -n "$SIGN_IDENTITY" ]]; then
-  echo "Signing with: $SIGN_IDENTITY"
+  if [[ -n "${CI:-}" ]]; then echo "Signing with Developer ID Application"; else echo "Signing with: $SIGN_IDENTITY"; fi
   codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" "$APP"
 else
   echo "No Developer ID Application identity found: ad-hoc signing (not notarizable)." >&2
