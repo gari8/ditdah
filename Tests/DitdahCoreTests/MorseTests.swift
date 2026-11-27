@@ -82,6 +82,20 @@ final class RecordingDriver: LogoDriver, @unchecked Sendable {
         #expect(driver.log.last == "restore")
     }
 
+    @Test func loopTurnsLEDOffForTheWordGap() async {
+        let driver = RecordingDriver()
+        let transmitter = Transmitter(driver: driver, releaseDelay: 10)
+        transmitter.wpm = 40 // 30 ms units: "E" + 7-unit gap repeats every 240 ms
+        transmitter.loop = true
+        transmitter.send("E")
+        try? await Task.sleep(for: .milliseconds(700))
+        transmitter.shutdown()
+        let lit = driver.log.filter { $0 == "on" || $0 == "off" }
+        #expect(lit.filter { $0 == "on" }.count >= 2)
+        // Every "on" must be followed by an "off" before the next "on".
+        #expect(!zip(lit, lit.dropFirst()).contains { $0 == "on" && $1 == "on" })
+    }
+
     @Test func newSendReplacesOldAndStopLeavesLEDOff() async {
         let driver = RecordingDriver()
         let transmitter = Transmitter(driver: driver, releaseDelay: 10)

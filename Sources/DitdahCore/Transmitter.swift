@@ -130,8 +130,10 @@ public final class Transmitter: @unchecked Sendable {
                 deadline += nanoseconds(units: event.units)
                 guard wait(until: deadline, generation: generation) else { return setLit(false) }
             }
-            if loop, events.last?.units != 7 {
-                // Word gap before repeating.
+            if loop, events.last?.isOn == true || events.last?.units != 7 {
+                // Word gap before repeating. The last event is usually a dit or dah, so switch
+                // the LED off first; otherwise it stays lit through the gap into the next word.
+                setLit(false)
                 deadline += nanoseconds(units: 7)
                 guard wait(until: deadline, generation: generation) else { return setLit(false) }
             }
