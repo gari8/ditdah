@@ -189,8 +189,8 @@ struct StashTabView: View {
                             .overlay(Capsule().fill(Color.white.opacity(0.7)).frame(height: 0.5).offset(y: 1))
                     }
                 }
-                Image(systemName: "applelogo")
-                    .font(.system(size: 12))
+                Image(systemName: "dot.radiowaves.left.and.right")
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(model.isLit ? Palette.orange : Palette.engrave.opacity(0.6))
                 LED(isOn: model.isLit)
             }

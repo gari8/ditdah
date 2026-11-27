@@ -16,6 +16,10 @@ Ditdah looks like a little aluminum desk gadget: tap a pictogram key and its wor
 - LCD with the character being sent, the dots and dashes, and a live waveform.
 - Simulator mode on Macs without a controllable logo: everything works on screen.
 
+## Download
+
+Get the signed and notarized `Ditdah-x.y.z.dmg` from [Releases](https://github.com/gari8/ditdah/releases), open it, and drag Ditdah to Applications. It runs on macOS 14 or later on Apple silicon. The lid logo only lights on a MacBook Pro with PROLED XDR display; other Macs run in simulator mode.
+
 ## Build and run
 
 Requires macOS 14 or later and Swift 6.
@@ -26,6 +30,8 @@ scripts/bundle.sh           # build build/Ditdah.app (ad-hoc signed)
 open build/Ditdah.app
 swift test                  # Morse timing and transmitter tests
 ```
+
+To make a release DMG (Developer ID signed, notarized, and stapled), see the setup notes at the top of [`scripts/release.sh`](scripts/release.sh), then run `scripts/release.sh`. `scripts/make-icon.swift` regenerates the app icon.
 
 Flags: `--simulate` never touches the hardware, `--send "TEXT"` starts sending on launch, `--stash` starts tucked away, and `--snapshot out.png` renders the UI to an image and exits.
 

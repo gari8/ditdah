@@ -69,9 +69,7 @@ struct LCDView: View {
                 if model.isSimulated { segment("SIM", on: true) }
                 Spacer()
                 Text(String(format: "%02d WPM", Int(model.wpm)))
-                Image(systemName: "applelogo")
-                    .font(.system(size: 12))
-                    .opacity(model.isLit ? 1 : 0.16)
+                segment("LID", on: model.isLit) // lights with the lid logo
             }
             .font(.lcd(11))
             .tracking(1)
