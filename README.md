@@ -10,6 +10,8 @@ Ditdah turns the glowing Apple logo on the back of a MacBook Pro with PROLED XDR
 
 Tap a key and its word blinks out on the lid. Type your own message, turn the knob to set the speed, or hold the space bar to key by hand.
 
+📱 Read it back on iPhone with [TonTsu](https://apps.apple.com/app/tontsu/id6794265105), a Morse decoder by the same author.
+
 ## Download
 
 Get the notarized DMG from [Releases](https://github.com/gari8/ditdah/releases) and drag Ditdah to Applications. Requires macOS 14 or later on Apple silicon. Macs without a controllable logo run in simulator mode, on screen only.
